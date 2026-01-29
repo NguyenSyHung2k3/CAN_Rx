@@ -1,0 +1,79 @@
+/* Running the following example:
+ * just call goil a first time using the command line:
+ * goil --target=avr/arduino/uno --templates=../../../../goil/templates/ serial.oil
+ * you may have to update ARDUINO section (l.13) for your configuration.
+ *
+ */
+
+OIL_VERSION = "2.5" : "test" ;
+
+CPU test {    
+  OS config {
+    STATUS = STANDARD;
+    BUILD = TRUE {
+      TRAMPOLINE_BASE_PATH = "../../../..";
+      APP_NAME = "trampuinoCAN_Rx";
+      APP_SRC = "CAN_Rx.cpp";
+      APP_SRC = "libs/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp";
+      APP_SRC = "libs/mcp2515/mcp_canbus.cpp";
+
+      CPPCOMPILER = "avr-g++";
+      COMPILER = "avr-gcc";
+      LINKER = "avr-gcc";
+      ASSEMBLER = "avr-gcc";
+      COPIER = "avr-objcopy";
+      SYSTEM = PYTHON;
+
+      LIBRARY = serial;
+      LIBRARY = i2c;
+      LIBRARY = print;
+      LIBRARY = spi;
+
+    };
+    SYSTEM_CALL = TRUE;
+  };
+
+  APPMODE stdAppmode {};
+  
+  TASK CAN_InitTask {
+    PRIORITY = 1;
+    AUTOSTART = TRUE {
+      APPMODE = stdAppmode;
+    };
+    ACTIVATION = 1;
+    SCHEDULE = FULL;
+    STACKSIZE = 256;
+  };
+
+  TASK LCD_InitTask {
+    PRIORITY = 2;
+    ACTIVATION = 1;
+    AUTOSTART = TRUE {
+      APPMODE = stdAppmode;
+    };
+    SCHEDULE = FULL;
+    STACKSIZE = 256;
+  };
+
+  TASK CAN_RxTask {
+    PRIORITY = 4;
+    ACTIVATION = 1;
+    AUTOSTART = FALSE;
+    SCHEDULE = FULL;
+    STACKSIZE = 320;
+  };
+
+  ALARM CAN_RxAl {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK {
+      TASK = CAN_RxTask;
+    };
+    AUTOSTART = TRUE {
+      ALARMTIME = 100;
+      CYCLETIME = 500;
+      APPMODE = stdAppmode;
+    };
+  };
+
+
+};
